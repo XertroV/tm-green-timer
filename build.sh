@@ -63,7 +63,7 @@ for pluginSrc in ${pluginSources[@]}; do
 
   function buildPlugin {
     # 7z a ./$BUILD_NAME ./fonts ./$pluginSrc/* ./LICENSE ./README.md
-    7z a ./$BUILD_NAME ./$pluginSrc/* ./LICENSE ./README.md
+    7z a ./$BUILD_NAME ./$pluginSrc/* ./Exo-Bold.ttf ./LICENSE ./README.md
 
     cp -v $BUILD_NAME $RELEASE_NAME
 
@@ -83,6 +83,7 @@ for pluginSrc in ${pluginSources[@]}; do
       # cp -LR -v ./fonts $_build_dest/fonts
       # cp -LR -v ./fonts/* $_build_dest/fonts/
       # cp -LR -v ./external/* $_build_dest/
+      cp -LR -v ./Exo-Bold.ttf $_build_dest/
       cp -LR -v ./info.toml $_build_dest/
       _copy_exit_code="$?"
       ;;

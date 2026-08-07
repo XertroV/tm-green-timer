@@ -48,7 +48,7 @@ bool S_NotifyOnFinish = true;
 [Setting hidden]
 int64 g_TimerMs = 0;
 
-int f_Nvg_ExoBold = nvg::LoadFont("Exo-Bold.ttf", true, true);
+int f_Nvg_ExoBold = nvg::LoadFont("Exo-Bold.ttf");
 
 const string GetTimerTemplateStr(int len) {
     switch (len) {
@@ -115,6 +115,9 @@ namespace GreenTimer {
             tmpPauseReason = "in Editor";
             return true;
         }
+
+#if TMNEXT
+        // Trackmania (2020): menu detection + loading screen use the TMNEXT-only API.
         if (S_PauseInMenu && (app.Switcher.ModuleStack.Length < 1 || cast<CTrackManiaMenus>(app.Switcher.ModuleStack[0]) !is null)) {
             tmpPauseReason = "in Menu";
             return true;
@@ -123,6 +126,34 @@ namespace GreenTimer {
             tmpPauseReason = "Loading Screen";
             return true;
         }
+#elif MP4
+        // Maniaplanet 4: menu/loading is detected via the Switcher module stack and
+        // the loaded map. The switcher stack is empty in a menu; a null RootMap while
+        // the stack is non-empty means a map is still loading.
+        bool inMenu = app.Switcher.ModuleStack.Length < 1;
+        bool inLoading = !inMenu && app.RootMap is null;
+        if (S_PauseInMenu && inMenu) {
+            tmpPauseReason = "in Menu";
+            return true;
+        }
+        if (S_PauseWhileLoading && inLoading) {
+            tmpPauseReason = "Loading Screen";
+            return true;
+        }
+#else
+        // Fallback for any other Openplanet game: same heuristic as MP4.
+        bool inMenu = app.Switcher.ModuleStack.Length < 1;
+        bool inLoading = !inMenu && app.RootMap is null;
+        if (S_PauseInMenu && inMenu) {
+            tmpPauseReason = "in Menu";
+            return true;
+        }
+        if (S_PauseWhileLoading && inLoading) {
+            tmpPauseReason = "Loading Screen";
+            return true;
+        }
+#endif
+
         tmpPauseReason = tmpEditingPauseActive ? "Editing timer" : "Manually Paused";
         return false;
     }
@@ -147,7 +178,7 @@ namespace GreenTimer {
 
     vec4 _DrawGreenTimer(vec2 pos, int align) {
         nvg::TextAlign(align);
-        lastGreenTimerText = Time::Format(g_TimerMs, false, true, true);
+        lastGreenTimerText = Time::Format(uint64(g_TimerMs), false, true, true, false);
         if (lastGreenTimerText.Length < 8) lastGreenTimerText = "0" + lastGreenTimerText;
         vec2 bounds = nvg::TextBounds(GetTimerTemplateStr(lastGreenTimerText.Length));
         int nbDigits = lastGreenTimerText.Length - 2;
@@ -270,7 +301,7 @@ namespace GreenTimer {
 
         S_NotifyOnFinish = UI::Checkbox("Notify when Timer reaches 0", S_NotifyOnFinish);
 
-        string curr = Time::Format(g_TimerMs, false, true, true);
+        string curr = Time::Format(uint64(g_TimerMs), false, true, true, false);
         if (setTimerTo == "") setTimerTo = curr;
         UI::Text("Current Timer: " + curr);
         bool changed = false;

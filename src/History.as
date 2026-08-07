@@ -59,17 +59,17 @@ namespace History {
             string name = string(entry["name"]);
 
             bool isActive = false;
-            if (i == activeIndex) {
+            if (int(i) == activeIndex) {
                 isActive = true;
             }
 
 
             string timeStr;
             if (isActive) {
-                timeStr = Time::Format(int(g_TimerMs), false, true, true);
+                timeStr = Time::Format(uint64(g_TimerMs), false, true, true, false);
             } else {
                 Json::Value timeVal = entry["time"];
-                timeStr = Time::Format(int(timeVal), false, true, true);
+                timeStr = Time::Format(uint64(timeVal), false, true, true, false);
             }
 
             string dirIcon = "";
@@ -233,6 +233,7 @@ namespace History {
     }
 
     void WriteCurrentSettingsToIndex(int index) {
+        if (index < 0 || index >= int(allTimers.Length)) return;
         allTimers[index]["time"]              = g_TimerMs;
         allTimers[index]["align"]             = S_GreenTimerAlign;
         allTimers[index]["bg"]                = S_GreenTimerBg;
@@ -248,6 +249,7 @@ namespace History {
     }
 
     void ReadSettingsFromIndex(int index) {
+        if (index < 0 || index >= int(allTimers.Length)) return;
         Json::Value entry = allTimers[index];
         g_TimerMs               = int64(double(entry["time"]));
         S_GreenTimerAlign       = int(entry["align"]);
